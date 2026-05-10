@@ -179,9 +179,10 @@ const createMenu = () => {
 ipcMain.handle('save-file-content', async (event, { content, type }) => {
   if (!win) return { success: false }
 
-  let savePath = currentFilePath
+  let savePath: string | null = currentFilePath
 
-  if (type === 'save-as' && !savePath) {
+  const needDialog = type === 'save-as' || (type === 'save' && !savePath)
+  if (needDialog) {
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
       defaultPath: savePath || undefined,
       filters: [{ name: 'Markdown', extensions: ['md', 'markdown'] }]
@@ -193,6 +194,9 @@ ipcMain.handle('save-file-content', async (event, { content, type }) => {
   }
 
   try {
+    if (!savePath) {
+      return { success: false, error: 'No file path specified' }
+    }
     fs.writeFileSync(savePath, content, 'utf-8')
     currentFilePath = savePath
     return { success: true, filePath: savePath }
