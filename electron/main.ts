@@ -176,12 +176,12 @@ const createMenu = () => {
 }
 
 // IPC Handlers
-ipcMain.handle('save-file-content', async (event, { content, type }) => {
+ipcMain.handle('save-file-content', async (_event, { content, type }: { content: string; type: string }) => {
   if (!win) return { success: false }
 
   let savePath = currentFilePath
 
-  if (type === 'save-as' && !savePath) {
+  if (!savePath || type === 'save-as') {
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
       defaultPath: savePath || undefined,
       filters: [{ name: 'Markdown', extensions: ['md', 'markdown'] }]
@@ -198,7 +198,7 @@ ipcMain.handle('save-file-content', async (event, { content, type }) => {
     return { success: true, filePath: savePath }
   } catch (err) {
     console.error('Failed to save file:', err)
-    return { success: false, error: err }
+    return { success: false, error: String(err) }
   }
 })
 
