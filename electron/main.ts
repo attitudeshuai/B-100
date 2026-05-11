@@ -181,7 +181,7 @@ ipcMain.handle('save-file-content', async (event, { content, type }) => {
 
   let savePath = currentFilePath
 
-  if (type === 'save-as' && !savePath) {
+  if (type === 'save-as' || !savePath) {
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
       defaultPath: savePath || undefined,
       filters: [{ name: 'Markdown', extensions: ['md', 'markdown'] }]
